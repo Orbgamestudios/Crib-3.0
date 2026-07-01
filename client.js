@@ -23,7 +23,7 @@ const SOLO_SAVE_KEY = 'crib_solo_house_save_v1';
 const PROFILE_KEY = 'crib_profiles_v1';
 const ACTIVE_PROFILE_KEY = 'crib_active_profile_pin';
 const DIAG_KEY = 'crib_last_diagnostic_v1';
-const APP_BUILD = 'client-v124';
+const APP_BUILD = 'client-v125';
 const MUSIC_VOLUME_KEY = 'crib_music_volume_v1';
 const SFX_VOLUME_KEY = 'crib_sfx_volume_v1';
 
@@ -4107,48 +4107,10 @@ function readyDots(st) {
   return wrap;
 }
 
-// ---- animations ----
+// ---- Crib 3.0 render events ----
 
 function captureAnimationRefs(prev, st) {
-  const refs = { discardFrom: new Map(), pegFrom: null, playAnimFrom: null };
-  if (!prev || !st) return refs;
-
-  if (prev.dealNumber === st.dealNumber && prev.players) {
-    for (const p of st.players || []) {
-      const pp = prev.players.find(q => q.seat === p.seat);
-      if (!pp || pp.discarded || !p.discarded || !p.active) continue;
-      const fromEl = p.seat === st.mySeat
-        ? $('hand')
-        : document.querySelector(`.seat[data-seat="${p.seat}"] .backs`) ||
-          document.querySelector(`.seat[data-seat="${p.seat}"]`);
-      if (fromEl) refs.discardFrom.set(p.seat, fromEl.getBoundingClientRect());
-    }
-  }
-
-  const playAnim = st.lastPlayAnim &&
-    (!prev.lastPlayAnim || st.lastPlayAnim.seq !== prev.lastPlayAnim.seq)
-    ? st.lastPlayAnim.card
-    : null;
-  if (playAnim) {
-    if (pendingFly && pendingFly.cardId === playAnim.id) refs.playAnimFrom = pendingFly.rect;
-    else {
-      const seatEl = document.querySelector(`.seat[data-seat="${playAnim.seat}"] .backs`) ||
-        document.querySelector(`.seat[data-seat="${playAnim.seat}"]`);
-      if (seatEl) refs.playAnimFrom = seatEl.getBoundingClientRect();
-    }
-  }
-
-  if (!playAnim && st.phase === 'pegging' && prev.dealNumber === st.dealNumber &&
-      Array.isArray(prev.pegStack) && st.pegStack.length > prev.pegStack.length) {
-    const played = st.pegStack[st.pegStack.length - 1];
-    if (pendingFly && pendingFly.cardId === played.id) refs.pegFrom = pendingFly.rect;
-    else {
-      const seatEl = document.querySelector(`.seat[data-seat="${played.seat}"] .backs`) ||
-        document.querySelector(`.seat[data-seat="${played.seat}"]`);
-      if (seatEl) refs.pegFrom = seatEl.getBoundingClientRect();
-    }
-  }
-  return refs;
+  return {};
 }
 
 function runAnimations(prev, st, refs = {}) {
@@ -4162,63 +4124,8 @@ function runAnimations(prev, st, refs = {}) {
     else if (st.phase === 'discard') sfx('deal');
   }
 
-  const newDeal = prev.dealNumber !== st.dealNumber;
-  if (newDeal && st.phase === 'discard') {
-    sfx('shuffle');
-    const deckRect = $('deckPile').getBoundingClientRect();
-    shuffleAnim(deckRect);
-    const SHUFFLE_MS = 520 * ANIM;
-    document.querySelectorAll('#hand .card').forEach((el, i) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--dx', (deckRect.left - r.left) + 'px');
-      el.style.setProperty('--dy', (deckRect.top - r.top) + 'px');
-      el.classList.add('deal-in');
-      el.style.animationDelay = (SHUFFLE_MS + i * 120) + 'ms';
-    });
-    document.querySelectorAll('.seat .backs .card').forEach((el, i) => {
-      const r = el.getBoundingClientRect();
-      el.style.setProperty('--dx', (deckRect.left - r.left) + 'px');
-      el.style.setProperty('--dy', (deckRect.top - r.top) + 'px');
-      el.classList.add('deal-in');
-      el.style.animationDelay = (SHUFFLE_MS + i * 70) + 'ms';
-    });
-  }
-
-  if (st.starter && !prev.starter) {
-    sfx('card');
-    const el = document.querySelector('#starterPile .card');
-    if (el) el.classList.add('flip-in');
-  }
-
-  // discards glide (face down) from each player's hand to the crib pile
-  if (prev.dealNumber === st.dealNumber && prev.players) {
-    const cribCard = document.querySelector('#cribPile .card:last-child');
-    for (const p of st.players) {
-      const pp = prev.players.find(q => q.seat === p.seat);
-      if (!pp || pp.discarded || !p.discarded || !p.active || !cribCard) continue;
-      let fromRect = refs.discardFrom && refs.discardFrom.get(p.seat);
-      if (!fromRect) {
-        const fallback = p.seat === st.mySeat
-          ? $('hand')
-          : document.querySelector(`.seat[data-seat="${p.seat}"] .backs`) ||
-            document.querySelector(`.seat[data-seat="${p.seat}"]`);
-        if (fallback) fromRect = fallback.getBoundingClientRect();
-      }
-      if (!fromRect) continue;
-      sfx('discard');
-      for (let i = 0; i < (p.cribDiscardCount || st.baseDiscardCount || st.discardCount); i++) {
-        setTimeout(() => {
-          const tgt = document.querySelector('#cribPile .card:last-child');
-          if (tgt) flyClone(backEl(false, p.deckArt), fromRect, tgt.getBoundingClientRect(), 460, {
-            rot: p.seat === st.mySeat ? -8 : 8,
-            fromDistance: p.seat === st.mySeat ? 0 : 2,
-            toDistance: cardDistanceOfElement(tgt),
-          });
-        }, i * 110);
-      }
-    }
-  }
-
+  if (prev.dealNumber !== st.dealNumber && st.phase === 'discard') sfx('shuffle');
+  if (st.starter && !prev.starter) sfx('card');
   const playAnim = st.lastPlayAnim &&
     (!prev.lastPlayAnim || st.lastPlayAnim.seq !== prev.lastPlayAnim.seq)
     ? st.lastPlayAnim.card
@@ -4228,27 +4135,8 @@ function runAnimations(prev, st, refs = {}) {
     ? st.lastMultAnim
     : null;
   if (playAnim) {
-    let fromRect = refs.playAnimFrom || null;
-    if (!fromRect) {
-      const seatEl = document.querySelector(`.seat[data-seat="${playAnim.seat}"] .backs`) ||
-        document.querySelector(`.seat[data-seat="${playAnim.seat}"]`);
-      if (seatEl) fromRect = seatEl.getBoundingClientRect();
-    }
     pendingFly = null;
     sfx('peg');
-    if (fromRect) {
-      const stackCards = [...document.querySelectorAll('#pegStack .card')];
-      const target = stackCards.find(el => el.dataset.cardId === playAnim.id) ||
-        stackCards[stackCards.length - 1];
-      if (target) flyCard(playAnim, fromRect, target);
-      else {
-        const area = $('pegArea').getBoundingClientRect();
-        flyClone(cardEl(playAnim, { distance: cardDistanceFromRect(fromRect) }), fromRect, {
-          left: area.left + area.width / 2 - 34,
-          top: area.top + area.height / 2 - 46,
-        }, 440, { rot: 5, holdMs: 1200, fromDistance: cardDistanceFromRect(fromRect), toDistance: 1 });
-      }
-    }
     pulse($('pegCount'));
     const playGain = st.lastPlayAnim.multGain || 0;
     const queuedCloseout = multAnim && multAnim.multGain > 0 && st.pegClosing;
@@ -4264,17 +4152,8 @@ function runAnimations(prev, st, refs = {}) {
   } else if (st.phase === 'pegging' && prev.dealNumber === st.dealNumber &&
       Array.isArray(prev.pegStack) && st.pegStack.length > prev.pegStack.length) {
     const played = st.pegStack[st.pegStack.length - 1];
-    const stackCards = document.querySelectorAll('#pegStack .card');
-    const target = stackCards[stackCards.length - 1];
-    let fromRect = refs.pegFrom || null;
-    if (!fromRect) {
-      const seatEl = document.querySelector(`.seat[data-seat="${played.seat}"] .backs`) ||
-        document.querySelector(`.seat[data-seat="${played.seat}"]`);
-      if (seatEl) fromRect = seatEl.getBoundingClientRect();
-    }
     pendingFly = null;
     sfx('peg');
-    if (fromRect && target) flyCard(played, fromRect, target);
     pulse($('pegCount'));
 
     // how much pegging Mult this play earned (raw event points), shown rising
@@ -4296,7 +4175,6 @@ function runAnimations(prev, st, refs = {}) {
     }), delay);
   }
 
-  // booster pack just opened - burst it before the picks rise in
   if (st.phase === 'shop' && st.you && st.you.pendingPack &&
       !(prev.you && prev.you.pendingPack)) {
     sfx('pack');
@@ -4307,12 +4185,7 @@ function runAnimations(prev, st, refs = {}) {
   if (prev.you && st.you && st.you.tarots && prev.you.tarots &&
       st.you.tarots.length < prev.you.tarots.length && st.phase === 'discard') {
     sfx('tarot');
-    const row = $('tarotRow').getBoundingClientRect();
-    burstSparkles(row.left + row.width / 2, row.top + row.height / 2, 18, 275);
     flashEl($('tarotRow'));
-    document.querySelectorAll('#hand .card').forEach(c => {
-      c.classList.remove('tarot-flash'); void c.offsetWidth; c.classList.add('tarot-flash');
-    });
   }
 
   if (prev.you && st.you && Array.isArray(prev.you.jokers) && Array.isArray(st.you.jokers)) {
@@ -4330,22 +4203,6 @@ function runAnimations(prev, st, refs = {}) {
     if (prevDeck !== nextDeck && nextDeck.includes(':glass')) sfx('glass');
   }
 
-  // a finished 31/go count sweeps off the table
-  if (prev.dealNumber === st.dealNumber && Array.isArray(prev.pegStack) &&
-      prev.pegStack.length > 1 && st.pegStack.length === 0 &&
-      (st.phase === 'pegging' || st.phase === 'scoring')) {
-    const area = $('pegStack').getBoundingClientRect();
-    prev.pegStack.forEach((c, i) => {
-      const clone = cardEl(c);
-      clone.classList.add('sweep');
-      clone.style.left = (area.left + i * 28) + 'px';
-      clone.style.top = area.top + 'px';
-      clone.style.animationDelay = (i * 70) + 'ms';
-      $('fx').appendChild(clone);
-      setTimeout(() => clone.remove(), 1200 + i * 70);
-    });
-  }
-
   for (const p of st.players) {
     const pp = prev.players && prev.players.find(q => q.seat === p.seat);
     if (pp && p.score > pp.score) {
@@ -4361,63 +4218,6 @@ function runAnimations(prev, st, refs = {}) {
     sfx('coin');
     floatAtSeat(st, st.mySeat, `+${st.you.coins - prev.you.coins} coin`, 'fx-coin');
   }
-}
-
-function shuffleAnim(deckRect) {
-  for (let i = 0; i < 6; i++) {
-    const clone = backEl();
-    clone.classList.add('shuffling', i % 2 ? 'shuf-r' : 'shuf-l');
-    clone.style.left = deckRect.left + 'px';
-    clone.style.top = deckRect.top + 'px';
-    clone.style.animationDelay = (i * 70) + 'ms';
-    $('fx').appendChild(clone);
-    setTimeout(() => clone.remove(), 1100 + i * 70);
-  }
-}
-
-// Smooth arced flight via the Web Animations API. WAAPI runs off the main
-// thread and always fires onfinish, so cards glide the whole way instead of
-// teleporting when a rAF/transition gets pre-empted.
-function flyClone(el, fromRect, toRect, ms = 440, opts = {}) {
-  el.classList.add('flying');
-  const fromDistance = opts.fromDistance == null ? 1 : opts.fromDistance;
-  const toDistance = opts.toDistance == null ? fromDistance : opts.toDistance;
-  const fromScale = cardScaleForDistance(fromDistance);
-  const toScale = cardScaleForDistance(toDistance);
-  const midScale = ((fromScale + toScale) / 2) * 1.07;
-  applyCardDistance(el, fromDistance);
-  el.style.left = fromRect.left + 'px';
-  el.style.top = fromRect.top + 'px';
-  $('fx').appendChild(el);
-  const dx = toRect.left - fromRect.left;
-  const dy = toRect.top - fromRect.top;
-  const dist = Math.hypot(dx, dy);
-  const arc = opts.arc != null ? opts.arc : -Math.min(150, dist * 0.3);
-  const rot = opts.rot || 0;
-  const anim = el.animate([
-    { transform: `translate(0px,0px) rotate(0deg) scale(${fromScale})` },
-    { transform: `translate(${dx * 0.5}px, ${dy * 0.5 + arc}px) rotate(${rot * 0.6}deg) scale(${midScale})`, offset: 0.55 },
-    { transform: `translate(${dx}px, ${dy}px) rotate(${rot}deg) scale(${toScale})` },
-  ], { duration: ms * ANIM, easing: 'cubic-bezier(.3,.85,.25,1)', fill: 'forwards' });
-  const done = () => {
-    const finish = () => { el.remove(); if (opts.onfinish) opts.onfinish(); };
-    if (opts.holdMs) setTimeout(finish, opts.holdMs);
-    else finish();
-  };
-  anim.onfinish = done;
-  anim.oncancel = done;
-  return anim;
-}
-
-function flyCard(card, fromRect, target, opts = {}) {
-  const toRect = target.getBoundingClientRect();
-  target.style.visibility = 'hidden';
-  flyClone(cardEl(card, { distance: opts.fromDistance == null ? cardDistanceFromRect(fromRect) : opts.fromDistance }), fromRect, toRect, opts.ms || 440, {
-    rot: opts.rot || 0,
-    fromDistance: opts.fromDistance == null ? cardDistanceFromRect(fromRect) : opts.fromDistance,
-    toDistance: opts.toDistance == null ? cardDistanceOfElement(target) : opts.toDistance,
-    onfinish: () => { target.style.visibility = ''; if (opts.onfinish) opts.onfinish(); },
-  });
 }
 
 function cardDistanceOfElement(el) {

@@ -1,9 +1,9 @@
-const CACHE = 'crib-v144';
+const CACHE = 'crib-v145';
 const SHELL = [
   './',
   'index.html',
-  'style.css?v=107',
-  'client.js?v=124',
+  'style.css?v=108',
+  'client.js?v=125',
   'icons.js?v=17',
   'lib/cards.js?v=3',
   'lib/scoring.js?v=3',

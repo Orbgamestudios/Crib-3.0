@@ -4087,3 +4087,716 @@ body.phase-shop .pack-shelf .shop-item {
   .seat .backs .card { margin: 0 -7px !important; }
   #pegStack .card { margin-right: -10px !important; }
 }
+
+/* Crib 3.0 layout reset: one coordinate system, one card-size ladder. */
+body.phase-discard #game,
+body.phase-pegging #game,
+body.phase-scoring #game,
+body.phase-roundEnd #game,
+body.phase-shop #game {
+  display: grid !important;
+  grid-template-columns: minmax(150px, 12vw) minmax(0, 1fr);
+  grid-template-rows: auto minmax(0, 1fr) 250px;
+  width: 100vw !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+body.phase-discard #runSidebar,
+body.phase-pegging #runSidebar,
+body.phase-scoring #runSidebar,
+body.phase-roundEnd #runSidebar,
+body.phase-shop #runSidebar {
+  grid-column: 1;
+  grid-row: 1 / 4;
+  position: relative !important;
+  inset: auto !important;
+  width: auto !important;
+  height: 100dvh !important;
+  overflow: hidden !important;
+  z-index: 8 !important;
+}
+
+#topbar {
+  grid-column: 2;
+  grid-row: 1;
+  position: relative !important;
+  inset: auto !important;
+  min-height: 54px !important;
+  padding: calc(8px + env(safe-area-inset-top)) 14px 8px !important;
+  display: flex !important;
+  flex-wrap: wrap !important;
+  justify-content: center !important;
+  gap: 10px 14px !important;
+  z-index: 9 !important;
+}
+
+#table {
+  grid-column: 2;
+  grid-row: 2;
+  position: relative !important;
+  inset: auto !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+  display: grid !important;
+  grid-template-rows: minmax(76px, 20%) minmax(120px, 1fr);
+  align-items: stretch !important;
+}
+
+#seats {
+  position: relative !important;
+  inset: auto !important;
+  grid-row: 1;
+  display: flex !important;
+  align-items: end !important;
+  justify-content: center !important;
+  min-height: 0 !important;
+  padding: 10px 12px 0 !important;
+  pointer-events: auto !important;
+  z-index: 4 !important;
+}
+
+.seat {
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  width: auto !important;
+  max-width: min(260px, 44vw) !important;
+  margin: 0 8px !important;
+  display: grid !important;
+  justify-items: center !important;
+  gap: 5px !important;
+}
+
+.seat .plaque {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  max-width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
+.seat .backs {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: var(--opp-hand-h, 50px) !important;
+  max-width: 100% !important;
+  overflow: visible !important;
+}
+
+#center {
+  grid-row: 2;
+  position: relative !important;
+  left: auto !important;
+  top: auto !important;
+  transform: none !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  height: 100% !important;
+  display: grid !important;
+  grid-template-rows: auto minmax(76px, 1fr) auto;
+  justify-items: center !important;
+  align-items: center !important;
+  gap: 10px !important;
+  z-index: 3 !important;
+  pointer-events: none !important;
+}
+
+#centerCards {
+  grid-row: 1;
+  position: relative !important;
+  display: flex !important;
+  align-items: end !important;
+  justify-content: center !important;
+  gap: clamp(16px, 5vw, 44px) !important;
+  min-height: 72px !important;
+  max-width: min(520px, 92%) !important;
+  pointer-events: auto !important;
+  z-index: 3 !important;
+}
+
+body.phase-pegging #centerCards {
+  opacity: .34 !important;
+  transform: translateY(-8px) scale(.86) !important;
+}
+
+#pegArea {
+  grid-row: 2;
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  width: min(440px, 92%) !important;
+  min-height: 96px !important;
+  display: grid !important;
+  justify-items: center !important;
+  align-content: center !important;
+  gap: 8px !important;
+  pointer-events: auto !important;
+  z-index: 5 !important;
+}
+
+#pegCount {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  line-height: 1 !important;
+  z-index: 6 !important;
+}
+
+#pegStack {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  min-height: 74px !important;
+  max-width: 100% !important;
+  z-index: 7 !important;
+}
+
+#bottombar {
+  grid-column: 2;
+  grid-row: 3;
+  position: relative !important;
+  inset: auto !important;
+  height: 250px !important;
+  min-height: 0 !important;
+  padding: 10px 14px calc(10px + env(safe-area-inset-bottom)) !important;
+  overflow: hidden !important;
+  z-index: 7 !important;
+}
+
+#myCenter {
+  width: min(760px, 100%) !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  display: grid !important;
+  grid-template-rows: auto auto auto !important;
+  gap: 8px !important;
+  min-height: 0 !important;
+}
+
+#blindProgress {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  width: min(620px, 100%) !important;
+  margin: 0 auto !important;
+  display: block !important;
+}
+
+#myCards {
+  display: grid !important;
+  grid-template-rows: auto auto !important;
+  justify-items: center !important;
+  min-height: 0 !important;
+}
+
+#actionRow {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  gap: 10px !important;
+  min-height: 0 !important;
+  margin: 0 !important;
+}
+
+#prompt {
+  display: none !important;
+}
+
+#hand {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  height: calc(var(--card-h0, 95px) + 16px) !important;
+  width: min(640px, 100%) !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: end !important;
+  padding: 0 !important;
+  gap: 0 !important;
+  overflow: visible !important;
+  z-index: 9 !important;
+}
+
+#hudRow {
+  display: grid !important;
+  grid-template-columns: minmax(110px, 1fr) auto minmax(100px, 1fr) !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 58px !important;
+  margin: 0 !important;
+}
+
+#scoreHud {
+  display: flex !important;
+  justify-content: center !important;
+  gap: 8px !important;
+  min-width: 0 !important;
+}
+
+#tarotPanel,
+#myStuff {
+  position: relative !important;
+  inset: auto !important;
+  transform: none !important;
+  min-height: 0 !important;
+  overflow: hidden !important;
+}
+
+#myStuff {
+  display: grid !important;
+  grid-template-rows: auto auto !important;
+  margin: 0 !important;
+}
+
+#jokerRow,
+#tarotRow {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  min-height: 46px !important;
+  overflow: hidden !important;
+}
+
+.card,
+#hand .card,
+#centerCards .card,
+#pegStack .card,
+.seat .backs .card,
+.scoring-live-cards .card {
+  width: var(--card-w, 53px) !important;
+  height: var(--card-h, 74px) !important;
+  font-size: var(--card-font, 16px) !important;
+  padding: var(--card-pad, 3px) !important;
+  animation: none !important;
+  transition: transform .14s ease, box-shadow .14s ease !important;
+}
+
+.card-distance-0 {
+  --card-w: var(--card-w0, 68px);
+  --card-h: var(--card-h0, 95px);
+  --card-font: var(--card-font0, 21px);
+  --card-suit: var(--card-suit0, 24px);
+  --card-pad: 4px;
+}
+
+.card-distance-1 {
+  --card-w: 53px;
+  --card-h: 74px;
+  --card-font: 16px;
+  --card-suit: 18px;
+  --card-pad: 3px;
+}
+
+.card-distance-2 {
+  --card-w: 39px;
+  --card-h: 55px;
+  --card-font: 12px;
+  --card-suit: 14px;
+  --card-pad: 2px;
+}
+
+.card-distance-3,
+.card.small {
+  --card-w: 29px;
+  --card-h: 40px;
+  --card-font: 9px;
+  --card-suit: 10px;
+  --card-pad: 2px;
+}
+
+.card .suit { font-size: var(--card-suit, 18px) !important; }
+#hand .card { margin: 0 -4px !important; }
+.seat .backs .card { margin: 0 -7px !important; }
+#pegStack .card { margin-right: -12px !important; }
+#hand .card.raised,
+#hand .card.selected {
+  transform: translateY(-12px) rotate(var(--fan-rot, 0deg)) !important;
+}
+
+body.phase-shop #overlay {
+  position: fixed !important;
+  inset: 0 !important;
+  z-index: 50 !important;
+  display: block !important;
+  overflow: hidden !important;
+}
+
+body.phase-shop #overlay.hidden {
+  display: none !important;
+}
+
+body.phase-shop #overlayContent {
+  position: absolute !important;
+  inset: 0 !important;
+  width: auto !important;
+  max-width: none !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  margin: 0 !important;
+  overflow: auto !important;
+  padding: calc(16px + env(safe-area-inset-top)) 16px calc(16px + env(safe-area-inset-bottom)) !important;
+}
+
+body.phase-shop .balatro-shop,
+body.phase-shop .shop-stage {
+  width: 100% !important;
+  min-height: 100% !important;
+  max-height: none !important;
+  overflow: visible !important;
+}
+
+body.phase-shop .shop-stage {
+  display: grid !important;
+  grid-template-rows: auto auto auto auto auto auto !important;
+  gap: 14px !important;
+  padding: 0 !important;
+}
+
+body.phase-shop .shop-shelf {
+  position: relative !important;
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 14px !important;
+  min-height: 0 !important;
+  height: auto !important;
+  overflow: visible !important;
+  padding: 14px !important;
+}
+
+body.phase-shop .shop-item,
+body.phase-shop .market-shelf .shop-item,
+body.phase-shop .pack-shelf .shop-item,
+.pack-choice-row .shop-item {
+  width: 100% !important;
+  min-width: 0 !important;
+  height: auto !important;
+  min-height: 210px !important;
+  max-height: none !important;
+  display: grid !important;
+  grid-template-rows: auto auto auto 1fr auto auto !important;
+  align-items: center !important;
+  gap: 6px !important;
+  overflow: hidden !important;
+  padding: 24px 10px 10px !important;
+}
+
+body.phase-shop .shop-item .si-desc {
+  display: block !important;
+  height: auto !important;
+  min-height: 0 !important;
+  max-height: 4.2em !important;
+  overflow: hidden !important;
+  font-size: clamp(10px, 2.7vw, 13px) !important;
+  line-height: 1.12 !important;
+}
+
+body.phase-shop .shop-item .si-name {
+  height: auto !important;
+  min-height: 0 !important;
+  font-size: clamp(14px, 4vw, 22px) !important;
+  line-height: 1.05 !important;
+}
+
+body.phase-shop .shop-card-face,
+body.phase-shop .shop-art,
+body.phase-shop .si-icon {
+  max-width: 100% !important;
+  max-height: 82px !important;
+}
+
+body.phase-shop .shop-mobile-actions {
+  position: sticky !important;
+  bottom: 0 !important;
+  display: grid !important;
+  grid-template-columns: 1fr 1fr !important;
+  gap: 10px !important;
+  padding: 10px 0 0 !important;
+  background: linear-gradient(#10292300, #102923 30%) !important;
+  z-index: 3 !important;
+}
+
+body.phase-shop .shop-sell {
+  position: relative !important;
+  margin: 10px 0 0 !important;
+  padding: 12px !important;
+  overflow: visible !important;
+}
+
+body.phase-shop .sell-row {
+  display: flex !important;
+  flex-wrap: wrap !important;
+  gap: 10px !important;
+  min-height: 76px !important;
+  overflow: visible !important;
+}
+
+@media (max-width: 700px) and (orientation: portrait) {
+  :root {
+    --card-w0: 58px;
+    --card-h0: 81px;
+    --card-font0: 18px;
+    --card-suit0: 21px;
+  }
+
+  body.phase-discard #game,
+  body.phase-pegging #game,
+  body.phase-scoring #game,
+  body.phase-roundEnd #game {
+    grid-template-columns: 1fr !important;
+    grid-template-rows: auto minmax(0, 1fr) 335px !important;
+  }
+
+  body.phase-discard #runSidebar,
+  body.phase-pegging #runSidebar,
+  body.phase-scoring #runSidebar,
+  body.phase-roundEnd #runSidebar {
+    display: none !important;
+  }
+
+  #topbar {
+    grid-column: 1 !important;
+    min-height: 118px !important;
+    align-content: center !important;
+  }
+
+  #table {
+    grid-column: 1 !important;
+    grid-template-rows: minmax(104px, 24%) minmax(0, 1fr) !important;
+  }
+
+  #bottombar {
+    grid-column: 1 !important;
+    height: 335px !important;
+    min-height: 0 !important;
+    padding-inline: 10px !important;
+  }
+
+  #centerCards {
+    min-height: 54px !important;
+    gap: 24px !important;
+  }
+
+  body.phase-pegging #centerCards {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  #pegArea {
+    width: 100% !important;
+    min-height: 118px !important;
+    align-content: end !important;
+  }
+
+  #hudRow {
+    grid-template-columns: minmax(92px, 1fr) auto minmax(78px, .8fr) !important;
+  }
+
+  #tarotPanel {
+    min-width: 0 !important;
+  }
+
+  #myStuff {
+    min-height: 90px !important;
+  }
+
+  #jokerRow,
+  #tarotRow {
+    gap: 6px !important;
+  }
+
+  body.phase-shop #overlayContent {
+    padding: calc(14px + env(safe-area-inset-top)) 10px calc(14px + env(safe-area-inset-bottom)) !important;
+  }
+
+  body.phase-shop .shop-shelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+    gap: 12px !important;
+    padding: 12px !important;
+  }
+
+  body.phase-shop .shop-item,
+  body.phase-shop .market-shelf .shop-item,
+  body.phase-shop .pack-shelf .shop-item,
+  .pack-choice-row .shop-item {
+    min-height: 186px !important;
+    padding: 22px 8px 8px !important;
+  }
+
+  .card-distance-1 {
+    --card-w: 45px;
+    --card-h: 63px;
+    --card-font: 14px;
+    --card-suit: 16px;
+  }
+
+  .card-distance-2 {
+    --card-w: 34px;
+    --card-h: 47px;
+    --card-font: 10px;
+    --card-suit: 12px;
+  }
+
+  .card-distance-3,
+  .card.small {
+    --card-w: 24px;
+    --card-h: 34px;
+    --card-font: 8px;
+    --card-suit: 9px;
+  }
+}
+
+@media (orientation: landscape) and (max-height: 560px) {
+  :root {
+    --card-w0: 62px;
+    --card-h0: 87px;
+    --card-font0: 19px;
+    --card-suit0: 22px;
+  }
+
+  body.phase-discard #game,
+  body.phase-pegging #game,
+  body.phase-scoring #game,
+  body.phase-roundEnd #game,
+  body.phase-shop #game {
+    grid-template-columns: clamp(128px, 18vw, 180px) minmax(0, 1fr) !important;
+    grid-template-rows: minmax(0, 1fr) 138px !important;
+  }
+
+  #runSidebar {
+    grid-column: 1 !important;
+    grid-row: 1 / 3 !important;
+    display: grid !important;
+    align-content: start !important;
+  }
+
+  #topbar {
+    display: none !important;
+  }
+
+  #table {
+    grid-column: 2 !important;
+    grid-row: 1 !important;
+    grid-template-rows: minmax(64px, 24%) minmax(0, 1fr) !important;
+  }
+
+  #seats {
+    padding-top: 6px !important;
+  }
+
+  #center {
+    gap: 4px !important;
+    grid-template-rows: auto minmax(0, 1fr) !important;
+  }
+
+  #centerCards {
+    min-height: 46px !important;
+    gap: 20px !important;
+  }
+
+  body.phase-pegging #centerCards {
+    opacity: 0 !important;
+    pointer-events: none !important;
+  }
+
+  #pegArea {
+    min-height: 86px !important;
+    align-content: center !important;
+  }
+
+  #bottombar {
+    grid-column: 2 !important;
+    grid-row: 2 !important;
+    height: 138px !important;
+    min-height: 0 !important;
+    padding: 4px 10px calc(4px + env(safe-area-inset-bottom)) !important;
+  }
+
+  #blindProgress,
+  #hudRow,
+  #myStuff,
+  #tarotPanel,
+  #utilityPanel {
+    display: none !important;
+  }
+
+  #myCenter {
+    display: block !important;
+  }
+
+  #hand {
+    height: calc(var(--card-h0, 87px) + 10px) !important;
+  }
+
+  body.phase-shop #overlay {
+    left: clamp(128px, 18vw, 180px) !important;
+  }
+
+  body.phase-shop #overlayContent {
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom)) !important;
+  }
+
+  body.phase-shop .shop-stage {
+    gap: 8px !important;
+  }
+
+  body.phase-shop .shop-shelf {
+    display: flex !important;
+    flex-wrap: nowrap !important;
+    gap: 10px !important;
+    overflow-x: auto !important;
+    overflow-y: hidden !important;
+    padding: 10px !important;
+  }
+
+  body.phase-shop .shop-item,
+  body.phase-shop .market-shelf .shop-item,
+  body.phase-shop .pack-shelf .shop-item,
+  .pack-choice-row .shop-item {
+    flex: 0 0 clamp(132px, 19vw, 170px) !important;
+    min-height: 156px !important;
+    padding: 20px 8px 8px !important;
+  }
+
+  body.phase-shop .shop-item .si-desc {
+    display: none !important;
+  }
+
+  .card-distance-1 {
+    --card-w: 48px;
+    --card-h: 68px;
+    --card-font: 15px;
+    --card-suit: 17px;
+  }
+
+  .card-distance-2 {
+    --card-w: 36px;
+    --card-h: 50px;
+    --card-font: 11px;
+    --card-suit: 13px;
+  }
+
+  .card-distance-3,
+  .card.small {
+    --card-w: 26px;
+    --card-h: 37px;
+    --card-font: 8px;
+    --card-suit: 9px;
+  }
+}
+
+@media (min-width: 701px) {
+  body.phase-shop #overlay {
+    left: clamp(150px, 12vw, 220px) !important;
+  }
+}
